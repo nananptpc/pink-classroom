@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pink Classroom — Teacher Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <h2 style="color:var(--deep);margin:0;">🌸 Pink Classroom — Teacher Dashboard</h2>
+    <button class="btn-outline" id="refreshBtn">↻ Làm mới dữ liệu</button>
+  </div>
+
+  <div id="statusBanner" class="banner" style="display:none;"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="manage">Feedback Management</button>
+    <button class="tab-btn" data-tab="analytics">Analytics</button>
+    <button class="tab-btn" data-tab="qr">QR Generator</button>
+    <button class="tab-btn" data-tab="config">Cấu hình</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="tab-pane" id="pane-overview">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">Tổng số feedback</div></div>
+      <div class="stat-card"><div class="num" id="statStudents">0</div><div class="lbl">Học sinh tham gia</div></div>
+      <div class="stat-card"><div class="num" id="statSatisfaction">–</div><div class="lbl">Hài lòng trung bình /5</div></div>
+      <div class="stat-card"><div class="num" id="statUnderstand">–</div><div class="lbl">Hiểu bài trung bình /5</div></div>
+      <div class="stat-card"><div class="num" id="statPositive">–</div><div class="lbl">Tỷ lệ đánh giá tích cực</div></div>
+    </div>
+    <div class="card" id="emptyState" style="display:none;text-align:center;color:var(--deep);">
+      Chưa có feedback nào. Hãy tạo mã QR ở tab "QR Generator" và gửi cho học sinh!
+    </div>
+  </div>
+
+  <!-- MANAGEMENT -->
+  <div class="tab-pane" id="pane-manage" style="display:none;">
+    <div class="filters">
+      <input type="text" id="searchName" placeholder="🔍 Tìm học sinh...">
+      <select id="filterClass"><option value="">Tất cả lớp</option></select>
+      <input type="date" id="filterDate">
+      <input type="text" id="filterTopic" placeholder="Lọc theo chủ đề...">
+      <button class="btn-sm" id="exportCsvBtn">⬇ Xuất CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Thời gian</th><th>Học sinh</th><th>Lớp</th><th>Chủ đề</th>
+          <th>Đánh giá</th><th>Hiểu bài</th><th>Chi tiết</th>
+        </tr></thead>
+        <tbody id="feedbackTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="tab-pane" id="pane-analytics" style="display:none;">
+    <div class="chart-grid">
+      <div class="chart-card"><h4>Mức độ hài lòng</h4><canvas id="chartSatisfaction"></canvas></div>
+      <div class="chart-card"><h4>Mức độ hiểu bài</h4><canvas id="chartUnderstand"></canvas></div>
+      <div class="chart-card"><h4>Tốc độ giảng dạy</h4><canvas id="chartSpeed"></canvas></div>
+      <div class="chart-card"><h4>Điều học sinh thích nhất</h4><canvas id="chartLike"></canvas></div>
+      <div class="chart-card">
+        <h4>Từ khóa khó khăn hay gặp</h4>
+        <ul class="keyword-list" id="kwDifficulty"></ul>
+      </div>
+      <div class="chart-card">
+        <h4>Từ khóa đề xuất phổ biến</h4>
+        <ul class="keyword-list" id="kwSuggest"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR GENERATOR -->
+  <div class="tab-pane" id="pane-qr" style="display:none;">
+    <div class="card">
+      <div class="field">
+        <label>URL trang feedback học sinh đã triển khai</label>
+        <input type="text" id="studentFormUrlInput" placeholder="https://ten-mien-cua-ban.com/student-form/">
+        <div class="hint">Dán URL nơi bạn đã host thư mục <code>student-form/</code> (Vercel, Netlify, GitHub Pages, ...). Mã QR sẽ trỏ vào đây.</div>
+      </div>
+      <div id="qrUrlNotice" class="banner error" style="display:none;"></div>
+
+      <div class="qr-box">
+        <div class="qr-form" style="flex:1 1 260px;">
+          <div class="field">
+            <label>Lớp</label>
+            <select id="qrClass"></select>
+          </div>
+          <div class="field">
+            <label>Chủ đề buổi học</label>
+            <input type="text" id="qrTopic" placeholder="VD: HSK3-B01">
+          </div>
+          <div class="field">
+            <label>Ngày học</label>
+            <input type="date" id="qrDate">
+          </div>
+          <div class="field">
+            <label>Chế độ gửi feedback</label>
+            <select id="qrMode">
+              <option value="full">📋 Đầy đủ (mặc định)</option>
+              <option value="free">✏️ Câu hỏi tự do</option>
+            </select>
+          </div>
+          <div class="field" id="qrFreeQuestionField" style="display:none;">
+            <label>Nội dung câu hỏi tự do</label>
+            <input type="text" id="qrFreeQuestion" placeholder="VD: Bạn có điều gì muốn chia sẻ...">
+          </div>
+          <button class="btn-sm" id="genQrBtn">Tạo mã QR</button>
+          <div class="qr-link" id="qrLinkBox" style="display:none;"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" id="copyLinkBtn" style="display:none;">📋 Sao chép đường dẫn</button>
+            <button class="btn-outline" id="dlPngBtn" style="display:none;">⬇ Tải PNG</button>
+            <button class="btn-outline" id="dlSvgBtn" style="display:none;">⬇ Tải SVG</button>
+            <button class="btn-outline" id="printBtn" style="display:none;">🖨 In A4</button>
+          </div>
+        </div>
+        <div class="qr-preview" id="qrPreviewBox" style="display:none;">
+          <canvas id="qrCanvas" width="220" height="220"></canvas>
+          <div style="margin-top:10px;font-size:13px;color:var(--deep);font-weight:700;" id="qrPreviewClass"></div>
+          <div style="font-size:11.5px;" id="qrPreviewTopic"></div>
+        </div>
+      </div>
+    </div>
+    <div class="print-area" id="printArea" style="display:none;"></div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="tab-pane" id="pane-config" style="display:none;">
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--deep);">Danh sách lớp học</h3>
+      <div class="config-row">
+        <input type="text" id="newClassInput" placeholder="Tên lớp, VD: HSK3-A">
+        <button class="btn-sm" id="addClassBtn">+ Thêm lớp</button>
+      </div>
+      <div id="classTagList" style="margin-top:8px;"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--deep);">Tùy chọn khác</h3>
+      <div class="checkbox-row">
+        <input type="checkbox" id="requireNameCfg"> <label for="requireNameCfg" style="margin:0;">Bắt buộc nhập họ tên (tắt = cho phép ẩn danh)</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--deep);">Câu hỏi tự do (mặc định)</h3>
+      <div class="field">
+        <label>Nội dung câu hỏi mặc định</label>
+        <input type="text" id="defaultFreeQuestionInput" placeholder="VD: Bạn có điều gì muốn chia sẻ...">
+        <div class="hint">Dùng khi tạo mã QR ở chế độ "Câu hỏi tự do" mà không nhập câu hỏi riêng.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- detail modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h3>Chi tiết feedback</h3>
+      <div id="modalBody"></div>
+      <button class="btn-sm" id="closeModalBtn">Đóng</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/qr-generator.js"></script>
+</body>
+</html>

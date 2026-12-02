@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Pink Classroom — Feedback buổi học</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div id="statusBanner" class="banner" style="display:none;"></div>
+
+  <div class="card hero">
+    <h1>Let's make our class better!</h1>
+    <p>Mỗi ý kiến của bạn đều giúp lớp học trở nên tốt hơn. Hãy dành một chút thời gian chia sẻ nhé!</p>
+  </div>
+
+  <div class="mode-switch" id="formModeSwitch" style="margin-bottom:4px;">
+    <button type="button" id="btnFullForm" class="active">📋 Đầy đủ</button>
+    <button type="button" id="btnFreeForm">✏️ Câu hỏi tự do</button>
+  </div>
+
+  <form id="feedbackForm">
+    <div class="card">
+      <h3 style="color:var(--deep);margin-top:0;">A. Thông tin học sinh</h3>
+
+      <div class="field" id="f-name">
+        <label>Họ và tên <span class="req" id="nameReqMark">*</span></label>
+        <input type="text" id="studentName" placeholder="Nguyễn Văn A">
+        <div class="checkbox-row">
+          <input type="checkbox" id="anonCheck"> <label for="anonCheck" style="margin:0;font-weight:400;">Gửi ẩn danh</label>
+        </div>
+        <div class="err">Vui lòng nhập họ tên hoặc chọn gửi ẩn danh.</div>
+      </div>
+
+      <div class="field" id="f-class">
+        <label>Lớp học <span class="req">*</span></label>
+        <select id="classSelect"></select>
+        <div class="err">Vui lòng chọn lớp học.</div>
+      </div>
+
+      <div class="field">
+        <label>Ngày học</label>
+        <input type="date" id="lessonDate">
+        <div class="hint">Tự động điền theo ngày hiện tại hoặc theo mã QR.</div>
+      </div>
+
+      <div class="field" id="f-topic">
+        <label>Chủ đề buổi học</label>
+        <input type="text" id="lessonTopic" placeholder="VD: HSK3 Bài 1 — 问路">
+      </div>
+    </div>
+
+    <div class="card" id="structuredCardB">
+      <h3 style="color:var(--deep);margin-top:0;">B. Đánh giá buổi học</h3>
+
+      <div class="field" id="f-q1">
+        <label>1. Hôm nay bạn cảm thấy buổi học như thế nào? <span class="req">*</span></label>
+        <div class="emoji-grid" id="q1Grid">
+          <div class="emoji-opt" data-v="5"><span class="e">😍</span>Rất tuyệt vời</div>
+          <div class="emoji-opt" data-v="4"><span class="e">😊</span>Khá tốt</div>
+          <div class="emoji-opt" data-v="3"><span class="e">😐</span>Bình thường</div>
+          <div class="emoji-opt" data-v="2"><span class="e">😕</span>Hơi khó hiểu</div>
+          <div class="emoji-opt" data-v="1"><span class="e">😭</span>Chưa hiệu quả</div>
+        </div>
+        <div class="err">Vui lòng chọn một cảm nhận.</div>
+      </div>
+
+      <div class="field" id="f-q2">
+        <label>2. Bạn hiểu bài học hôm nay ở mức độ nào? <span class="req">*</span></label>
+        <div class="stars" id="starRow">
+          <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span>
+          <span class="star" data-v="3">★</span><span class="star" data-v="4">★</span>
+          <span class="star" data-v="5">★</span>
+        </div>
+        <div class="err">Vui lòng chọn số sao.</div>
+      </div>
+
+      <div class="field" id="f-q3">
+        <label>3. Tốc độ giảng dạy hôm nay như thế nào? <span class="req">*</span></label>
+        <div class="speed-grid" id="q3Grid">
+          <div class="speed-opt" data-v="Quá nhanh">Quá nhanh</div>
+          <div class="speed-opt" data-v="Hơi nhanh">Hơi nhanh</div>
+          <div class="speed-opt" data-v="Vừa phải">Vừa phải</div>
+          <div class="speed-opt" data-v="Hơi chậm">Hơi chậm</div>
+          <div class="speed-opt" data-v="Quá chậm">Quá chậm</div>
+        </div>
+        <div class="err">Vui lòng chọn tốc độ giảng dạy.</div>
+      </div>
+
+      <div class="field">
+        <label>4. Bạn thích nhất điều gì trong buổi học hôm nay? <span class="hint" style="font-weight:400;">(chọn nhiều)</span></label>
+        <div class="chips" id="q4Chips">
+          <div class="chip" data-v="Cách giáo viên giải thích">Cách giáo viên giải thích</div>
+          <div class="chip" data-v="Ví dụ minh họa">Ví dụ minh họa</div>
+          <div class="chip" data-v="Hoạt động và trò chơi">Hoạt động và trò chơi</div>
+          <div class="chip" data-v="Bài tập thực hành">Bài tập thực hành</div>
+          <div class="chip" data-v="Nội dung bài học">Nội dung bài học</div>
+          <div class="chip" data-v="Khác">Khác</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="structuredCardC">
+      <h3 style="color:var(--deep);margin-top:0;">C. Feedback tự do</h3>
+      <div class="field">
+        <label>5. Điều gì khiến bạn cảm thấy khó khăn trong buổi học?</label>
+        <textarea id="q5"></textarea>
+      </div>
+      <div class="field">
+        <label>6. Bạn muốn giáo viên thay đổi hoặc cải thiện điều gì?</label>
+        <textarea id="q6"></textarea>
+      </div>
+      <div class="field">
+        <label>7. Bạn có đề xuất gì cho những buổi học tiếp theo không?</label>
+        <textarea id="q7"></textarea>
+      </div>
+      <div class="field">
+        <label>8. Lời nhắn dành cho giáo viên 💌 <span class="hint" style="font-weight:400;">(không bắt buộc)</span></label>
+        <textarea id="q8"></textarea>
+      </div>
+    </div>
+
+    <div class="card" id="freeQuestionCard" style="display:none;">
+      <h3 style="color:var(--deep);margin-top:0;">Câu hỏi</h3>
+      <div class="field" id="f-freeAnswer">
+        <label id="freeQuestionLabel">Bạn có điều gì muốn chia sẻ về buổi học hôm nay không?</label>
+        <textarea id="freeAnswer" style="min-height:120px;"></textarea>
+        <div class="err">Vui lòng nhập câu trả lời.</div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">
+      <span class="spinner"></span><span id="submitLabel">Gửi feedback ♡</span>
+    </button>
+    <div class="err banner error" id="submitError" style="display:none;"></div>
+  </form>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="heart">♡</div>
+    <h2>Cảm ơn bạn đã dành thời gian chia sẻ!</h2>
+    <p>Mỗi feedback đều là một món quà giúp lớp học tốt hơn.</p>
+    <button id="closeSuccess">Đóng</button>
+  </div>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/form.js"></script>
+</body>
+</html>
